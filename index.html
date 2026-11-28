@@ -608,7 +608,7 @@ body{background:#24272b;padding:28px 16px;color:#24272b} .brand-logo{margin-bott
     </div>
     
 <script>
-const URL = 'https://script.google.com/macros/s/AKfycbyW8GkAWL7mqvZS8c4g_rOgJ3x0Y5pzmaAOOxj6w9w_b4M-W3suSrJItNn_a-L0gL4E5A/exec';
+const URL = 'https://script.google.com/macros/s/AKfycbw8inz6hYH1707GkFdUby5QlJdefvY1A6trIWijpHoxkHtww2wabvOF9173BMfQQlOk/exec';
 const $=id=>document.getElementById(id);
 const days=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const now=new Date(); const today=localDate(now); let mode='', selected='', busy=false, current=null;
@@ -619,11 +619,10 @@ function choose(m){mode=m;view('choose');$('chooseTitle').textContent=m==='close
 $('openClose').onclick=()=>choose('close');$('openExpense').onclick=()=>choose('expense');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>view('home'));
 $('today').onclick=()=>openDate(today);$('pastDay').onclick=()=>{$('pastPanel').hidden=false;};$('otherDate').oninput=()=>{$('confirmDate').disabled=!$('otherDate').value||$('otherDate').value>=today;};$('confirmDate').onclick=()=>{const d=$('otherDate').value;if(d&&d<today)openDate(d);};
 function rpc(action, payload={}){return new Promise((resolve,reject)=>{
-let pin=sessionStorage.getItem('deliziePin');if(!pin){pin=prompt('Inserisci il PIN del personale');if(!pin)return reject(new Error('Accesso annullato'));sessionStorage.setItem('deliziePin',pin)}
 const id=crypto.randomUUID();const frame=document.createElement('iframe');frame.name='rpc_'+id;frame.hidden=true;document.body.appendChild(frame);
-const form=document.createElement('form');form.method='POST';form.action=URL;form.target=frame.name;form.hidden=true;const input=document.createElement('input');input.name='data';input.value=JSON.stringify({...payload,action,pin,requestId:id,origin:location.origin});form.appendChild(input);document.body.appendChild(form);
+const form=document.createElement('form');form.method='POST';form.action=URL;form.target=frame.name;form.hidden=true;const input=document.createElement('input');input.name='data';input.value=JSON.stringify({...payload,action,requestId:id,origin:location.origin});form.appendChild(input);document.body.appendChild(form);
 function cleanup(){clearTimeout(timer);window.removeEventListener('message',receive);frame.remove();form.remove()}
-function receive(e){if(!/^https:\/\/([a-z0-9-]+\.)?googleusercontent\.com$/.test(e.origin)&&e.origin!=='https://script.google.com')return;if(!e.data||e.data.requestId!==id)return;cleanup();if(e.data.status==='success')resolve(e.data);else{if(e.data.message==='PIN non valido')sessionStorage.removeItem('deliziePin');reject(new Error(e.data.message||'Errore'))}}
+function receive(e){if(!/^https:\/\/([a-z0-9-]+\.)?googleusercontent\.com$/.test(e.origin)&&e.origin!=='https://script.google.com')return;if(!e.data||e.data.requestId!==id)return;cleanup();if(e.data.status==='success')resolve(e.data);else{reject(new Error(e.data.message||'Errore'))}}
 window.addEventListener('message',receive);const timer=setTimeout(()=>{cleanup();reject(new Error('Risposta non ricevuta. Verifica il foglio prima di riprovare.'))},30000);form.submit();
 })}
 async function run(fn){if(busy)return;busy=true;$('loadingOverlay').style.display='flex';try{await fn()}catch(e){alert(e.message)}finally{busy=false;$('loadingOverlay').style.display='none'}}
